@@ -1,0 +1,60 @@
+# ==============================================================================
+# TRADING SERVICE SPECIFIC CONFIGURATION
+# Inherits global properties (Eureka URL, IP prefer) from 'application.yml'
+# ==============================================================================
+
+server:
+  port: 8082
+
+spring:
+  datasource:
+    # Connects to the isolated PostgreSQL 18 instance for trading on port 5433
+    url: jdbc:postgresql://localhost:5433/tradesphere_trading
+    username: tradesphere_user
+    password: password123
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 1500
+      data-source-properties:
+        options: "-c statement_timeout=2500 -c lock_timeout=1500"
+        socketTimeout: 5 # with seconds
+  jpa:
+    # Disables Open Session in View (OSIV) to prevent connection pool exhaustion
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 5000
+          wallet-service:
+            connect-timeout: 2000
+            read-timeout: 5000
+
+eureka:
+  instance:
+    # Unique instance ID for Eureka Load Balancing (e.g., trading-service:b4d8a1)
+    instance-id: ${spring.application.name}:${random.value}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Custom properties
+tradesphere:
+  openapi:
+    direct-url: http://localhost:${server.port:8082}
+  trading:
+    commission-rate: 0.001

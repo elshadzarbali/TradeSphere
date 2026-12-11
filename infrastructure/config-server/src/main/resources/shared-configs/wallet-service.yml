@@ -14,6 +14,11 @@ spring:
     username: tradesphere_user
     password: password123
     driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 1500
+      data-source-properties:
+        options: "-c statement_timeout=2500 -c lock_timeout=1500"
+        socketTimeout: 5 # with seconds
   jpa:
     # Disables Open Session in View (OSIV) to prevent holding DB connections open during HTTP serialization
     # and to avoid accidental N+1 lazy queries in the Controller layer.

@@ -75,6 +75,7 @@
         <module>infrastructure/config-server</module>
         <module>infrastructure/api-gateway</module>
         <module>services/wallet-service</module>
+        <module>services/trading-service</module>
     </modules>
 
     <!-- Global Build Configuration inherited by all child modules -->

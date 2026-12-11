@@ -24,10 +24,50 @@ spring:
           # 2. GLOBAL HTTP CLIENT TIMEOUTS (Netty)
           # Prevents slow downstream microservices from hanging connections indefinitely
           httpclient:
-            connect-timeout: 3000 # Max time to establish a TCP connection (3 seconds in ms)
-            response-timeout: 5s  # Max time to wait for a HTTP response after connecting
+            connect-timeout: 2000 # Max time to establish a TCP connection (3 seconds in ms)
+            response-timeout: 15s  # Max time to wait for an HTTP response after connecting
 
-          # 3. EXPLICIT ROUTING RULES
+          # 3. GLOBAL DEFAULT FILTERS (Applied to every route)
+          default-filters:
+            # Prevents duplicate CORS headers if a downstream microservice accidentally sends them too.
+            # Browsers immediately reject responses containing multiple 'Access-Control-Allow-Origin' headers.
+            # RETAIN_UNIQUE keeps only one unique value per header.
+            - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin, RETAIN_UNIQUE
+
+          # 4. GLOBAL CORS CONFIGURATION (Centralized at API Gateway)
+          # Downstream services (wallet-service, trading-service and etc.) should NOT configure CORS.
+          globalcors:
+            # Ensures CORS rules are applied even to preflight OPTIONS requests that do not match
+            # standard route predicates yet (handled by SimpleUrlHandlerMapping).
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              # Applies this CORS policy to all paths routed through the API Gateway
+              '[/**]':
+                # Allows any local port (e.g., Swagger on 8081/8082, React on 3000/5173).
+                # Uses 'allowedOriginPatterns' instead of 'allowedOrigins: "*"' because Spring
+                # forbids wildcard "*" when 'allowCredentials: true' is enabled.
+                # IMPORTANT: In Production, replace with exact domains (e.g., "https://tradesphere.com").
+                allowedOriginPatterns:
+                  - "http://localhost:*"
+                # HTTP methods permitted in cross-origin requests.
+                # OPTIONS is mandatory so browser CORS preflight checks succeed before POST/PUT/DELETE calls.
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
+                # Allows all request headers (Content-Type, Authorization, X-Idempotency-Key, etc.)
+                allowedHeaders:
+                  - "*"
+                # Permits browsers to send cookies and Authorization (JWT/Bearer) headers cross-origin
+                allowCredentials: true
+                # Preflight cache duration in seconds (1 hour).
+                # Browser caches the OPTIONS response so it doesn't send a preflight request before every API call.
+                maxAge: 3600
+
+          # 5. EXPLICIT ROUTING RULES
           routes:
             # --- Route 1: Config Server (For local testing/debugging only) ---
             - id: config-server-route

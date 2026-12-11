@@ -1,0 +1,86 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-01-create-table-trade-orders
+      author: Elshad Zarbalizade
+      changes:
+        - createTable:
+            tableName: trade_orders
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: symbol
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: side
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: decimal(38, 18)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price
+                  type: decimal(38, 18)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: commission_fee
+                  type: decimal(38, 18)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: total_amount
+                  type: decimal(38, 18)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rejection_reason
+                  type: varchar(255)
+              - column:
+                  name: version
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 001-02-create-idx-trade-orders-user-id
+      author: Elshad Zarbalizade
+      changes:
+        - createIndex:
+            indexName: idx_trade_orders_user_id
+            tableName: trade_orders
+            columns:
+              - column:
+                  name: user_id

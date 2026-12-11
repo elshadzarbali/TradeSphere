@@ -22,7 +22,7 @@ public class ApiErrorResponse extends ProblemDetail {
     private final String errorCode;
     private final OffsetDateTime timestamp;
     private final Map<String, Object> metadata;
-    private final List<ValidationError> errors;
+    private final List<ValidationError> errors; // TODO: rename to validationErrors
 
     public ApiErrorResponse(HttpStatus status, String errorCode, String title, String detail,
                             String path, Map<String, Object> metadata, List<ValidationError> errors) {
