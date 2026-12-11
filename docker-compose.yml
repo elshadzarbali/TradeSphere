@@ -29,9 +29,32 @@ services:
       timeout: 5s
       retries: 5
 
+  postgres-trading:
+    image: postgres:18-alpine
+    container_name: tradesphere-postgres-trading
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tradesphere_trading
+      POSTGRES_USER: tradesphere_user
+      POSTGRES_PASSWORD: password123
+    ports:
+      # Maps host port 5433 to container port 5432 (Isolated from wallet DB)
+      - "5433:5432"
+    volumes:
+      - postgres_trading_data:/var/lib/postgresql
+    networks:
+      - tradesphere-net
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U tradesphere_user -d tradesphere_trading" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_wallet_data:
     driver: local # Store volume data on the local host machine
+  postgres_trading_data:
+    driver: local
 
 networks:
   tradesphere-net:

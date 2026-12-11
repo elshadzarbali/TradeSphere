@@ -18,3 +18,5 @@ tradesphere:
     # A simple test property to verify if config-server is distributing data
     environment: "development"
     message: "Hello from Centralized Config Server!"
+  openapi:
+    gateway-url: http://localhost:8080

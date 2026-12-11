@@ -1,0 +1,24 @@
+# ==============================================================================
+# LOCAL BOOTSTRAP CONFIGURATION (Trading Service)
+# ==============================================================================
+
+spring:
+  application:
+    name: trading-service
+  config:
+    import: "configserver:http://localhost:8888"
+  cloud:
+    config:
+      fail-fast: true
+      retry:
+        initial-interval: 1000
+        max-attempts: 6
+        multiplier: 1.1
+        max-interval: 2000
+
+#    openfeign:
+#      client:
+#        config:
+#          wallet-service:
+#            connect-timeout: 10000
+#            read-timeout: 300000 # 5 dəqiqə - yalnız local debugging üçün! (Prod-da 3000-5000 ms)
